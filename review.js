@@ -5,7 +5,7 @@
  *   await NSReview.check({entryId, pid})
  *     -> {ok, canPrice, canCom, why, seller, name, ids, sell, com, sellEst, cost}
  *   await NSReview.applyCaptionReview({entryId, pid, price, com, by, reviewId, comWhy})
- *     com : "yes" | "no" | "" (ไม่แตะค่าคอม)
+ *     com : "yes" | "no" (บังคับเลือก · เจ้าของเคาะ 30/12) · "" ได้เฉพาะตัวที่ค่าคอมใช้ไม่ได้ (check().canCom=false)
  *     -> {ok:true, dup, entryId, ids, sell, com} | {ok:false, code, why}
  *
  * กติกา : by ต้องเป็น จีจี้/กิลด์ · ของส่งซ่อมยังไม่กลับ = ไม่รับ · ขายตามสภาพ (repNext asis) ให้ค่าคอมได้
@@ -15,7 +15,7 @@
  */
 (function (root) {
   "use strict";
-  var VER = "review-1";
+  var VER = "review-2";
   var URL = "https://ueqfrddrkcihtabxtmuj.supabase.co";
   var KEY = "sb_publishable_r4BTqiPEuiQmZP1Qp8T9KA_EFbuOsUh";
   var TABLE = "camera_purchases";
@@ -127,6 +127,7 @@
           return { ok: true, dup: true, entryId: e.id, ids: j.ids, sell: String(grp[0].sellPrice || ""), com: j.com };
         }
         if (com && !j.canCom) return { ok: false, code: "com_blocked", why: j.why };
+        if (!com && j.canCom) return { ok: false, code: "need_com", why: "เลือก ได้ / ไม่ได้ ค่าคอมก่อนบันทึก" };
         var at = new Date().toISOString(), reNew = null;
         if (com && (j.com === "yes" || j.com === "no") && com !== j.com && j.comAt && bkkDay(j.comAt) !== bkkDay(at)) {
           var w = String(a.comWhy || "").trim();
